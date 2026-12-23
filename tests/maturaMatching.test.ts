@@ -39,3 +39,10 @@ test('Dopasowanie matury: wagi, alternatywy, odrębne roczniki, braki i cały ka
   p.subjects = { matematyka: 0, 'język angielski': 0, biologia: 0 };
   assert.equal(matchMatura([uew.programme], rules, p)[0].score?.total, 0);
 });
+
+test('Dopasowanie matury: wynik dodatkowego etapu spoza skali liczy się jak brak', () => {
+  const rule: AdmissionRule = { ...UEW_PL_2027, extraExam: { label: 'Egzamin', min: 0, max: 100, passMin: 30 } };
+  const programme: Programme = { ...read('uew').programmes[0], admissionRuleId: rule.id };
+  const p = { ...emptyProfile(), admissionExtras: { [rule.id]: 5000 } };
+  assert.equal(matchMatura([programme], [rule], p)[0].score?.status, 'missing');
+});

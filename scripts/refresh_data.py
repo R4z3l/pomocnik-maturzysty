@@ -443,6 +443,7 @@ def validation_workspace(root, directory, report):
         target = workspace / 'docs/research/pwr' / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / 'docs/research/pwr' / name, target)
+    shutil.copytree(root / 'docs/research/descriptions', workspace / 'docs/research/descriptions')
     for name in report['files']:
         target = workspace / name
         target.parent.mkdir(parents=True, exist_ok=True)
