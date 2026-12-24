@@ -23,16 +23,21 @@ export function extensionFit(rule: AdmissionRule, selected: string[]) {
 }
 
 export function matchMatura(programmes: Programme[], rules: AdmissionRule[], profile: Profile) {
+  // Zaimportowany profil może mieć wynik dodatkowego etapu spoza skali: liczymy go jak brak wyniku.
+  const calculate = (rule: AdmissionRule) => {
+    try { return calculateAdmission(rule, profile); }
+    catch { return calculateAdmission(rule, { ...profile, admissionExtras: undefined }); }
+  };
   return programmes.map(programme => {
     const rule = rules.find(r => r.id === programme.admissionRuleId);
     const fit = rule ? extensionFit(rule, Object.keys(profile.subjects)) : null;
-    const score = rule ? calculateAdmission(rule, profile) : null;
+    const score = rule ? calculate(rule) : null;
     // A threshold's year is not evidence that the current formula applied then.
     // UEW has separately verified 2026 rules; other universities remain explicit gaps.
     const explicitHistory = rules.find(r=>r.id===programme.historicalAdmissionRuleId && r.year===MATCHING_HISTORY_YEAR);
     const historicalRule = explicitHistory ?? (rule?.year === MATCHING_HISTORY_YEAR ? rule
       : rule?.id === 'uew-2027-pl' ? UEW_PL : rule?.id === 'uew-2027-en' ? UEW_EN : null);
-    const historicalScore = historicalRule ? calculateAdmission(historicalRule, profile) : null;
+    const historicalScore = historicalRule ? calculate(historicalRule) : null;
     const thresholds = programme.thresholds.filter(t => t.year === MATCHING_HISTORY_YEAR).map(threshold => {
       const comparable = threshold.status === 'official' && historicalScore?.status === 'complete' && historicalScore.total !== null;
       const delta = comparable ? historicalScore!.total! - threshold.value : null;

@@ -61,6 +61,11 @@ class RefreshTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             refresh.apply_refresh(ROOT, folder)
 
+    def test_validation_workspace_contains_description_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            workspace = refresh.validation_workspace(Path(__file__).resolve().parents[1], Path(temp), {'files': []})
+            self.assertTrue((workspace / 'docs/research/descriptions/audit.json').is_file())
+
     def test_apply_rejects_stale_and_modified_proposals_before_any_write(self):
         base = ROOT / 'output/data-refresh/runs'
         base.mkdir(parents=True, exist_ok=True)
